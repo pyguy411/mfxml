@@ -1,0 +1,40 @@
+[project]
+name = "mfxml"
+version = "0.1.0"
+description = "Inspect, compact, and edit Gmail mailFilters.xml export files"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "David Jackson", email = "pyguy411@gmail.com" }
+]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["gmail", "mailfilters", "xml", "email", "filters", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Communications :: Email",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/pyguy411/mfxml"
+Repository = "https://github.com/pyguy411/mfxml"
+Issues = "https://github.com/pyguy411/mfxml/issues"
+
+[project.scripts]
+mfxml = "mfxml:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
