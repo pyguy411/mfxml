@@ -1,6 +1,6 @@
 [project]
 name = "mfxml"
-version = "0.1.0"
+version = "0.1.1"
 description = "Inspect, compact, and edit Gmail mailFilters.xml export files"
 readme = "README.md"
 license = "Apache-2.0"
