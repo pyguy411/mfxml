@@ -8,14 +8,18 @@ on:
   release:
     types: [published]
 
-# Trusted publishing authenticates via OIDC only; only the publish job needs
-# the id-token permission, and nothing else needs any permissions.
+# Trusted publishing authenticates via OIDC only; the release job needs the
+# id-token permission and nothing else needs any permissions.
 permissions: {}
 
 jobs:
-  build:
-    name: Build distribution
+  release:
+    name: Build and publish distribution
     runs-on: ubuntu-latest
+    # Must match the environment named in this project's PyPI publisher entry.
+    environment: pypi
+    permissions:
+      id-token: write # Required for PyPI trusted publishing (OIDC)
     steps:
       # Why no actions/checkout:
       #
@@ -33,6 +37,20 @@ jobs:
       # Fetching the release tag's source tarball from GitHub's codeload
       # endpoint avoids git entirely and always matches the release tag.
       #
+      # Why a single build+publish job and no node20-based actions:
+      #
+      # Building and publishing in one job removes any need for the
+      # upload/download-artifact actions, and installing uv via its pinned
+      # install script replaces astral-sh/setup-uv. As of their latest
+      # published releases (actions/upload-artifact@v5.0.0,
+      # actions/download-artifact@v5.0.0, astral-sh/setup-uv@v6.8.0), all of
+      # those actions still target Node.js 20, so GitHub forces them onto
+      # Node.js 24 and emits a deprecation warning on every run. The only
+      # action used below is pypa/gh-action-pypi-publish, which targets
+      # Node.js 24 already. When the dropped actions ship node24 releases,
+      # the split build/publish jobs can be restored if artifacts per run
+      # are ever wanted.
+      #
       # Release process notes:
       #   - The tag must be vX.Y.Z and match `version` in pyproject.toml.
       #   - The workflow file executed by a release event is the one stored
@@ -44,7 +62,6 @@ jobs:
       #   - PyPI rejects re-uploads of an already published version, so each
       #     release needs a new version number.
       - name: Download release tag source
-
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
@@ -61,31 +78,18 @@ jobs:
             exit 1
           fi
 
+      # Pinned install script keeps the build reproducible; bump this version
+      # alongside the uv_build requirement in pyproject.toml.
       - name: Install uv
-        uses: astral-sh/setup-uv@v6
+        run: |
+          curl -fsSL https://astral.sh/uv/0.14.0/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Build sdist and wheel
         run: uv build
 
-      - name: Upload distribution artifacts
-        uses: actions/upload-artifact@v5
-        with:
-          name: dist
-          path: dist/
-
-  publish:
-    name: Publish to PyPI
-    needs: build
-    runs-on: ubuntu-latest
-    environment: pypi
-    permissions:
-      id-token: write # Required for PyPI trusted publishing (OIDC)
-    steps:
-      - name: Download distribution artifacts
-        uses: actions/download-artifact@v5
-        with:
-          name: dist
-          path: dist/
-
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+          print-hash: true
