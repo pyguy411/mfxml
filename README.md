@@ -4,7 +4,7 @@ Inspect, compact, and edit Gmail `mailFilters.xml` export files directly from th
 command line — no API credentials or external dependencies required.
 
 > [!TIP]
-> If you need instructions on how to export and then import the Gmail Filters, check this help [page](https://support.google.com/mail/answer/6579)
+> If you need instructions on how to export and then import the Gmail Filters, check this help [page](https://support.google.com/mail/answer/6579).  
 > Personally, I export all, update the xml file using this tool, and then delete all rules before uploading the modified xml file.
 
 ## Installation
