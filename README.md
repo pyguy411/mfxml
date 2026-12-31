@@ -84,12 +84,6 @@ uv run mfxml --help
 uv build
 ```
 
-When ready to publish to PyPI:
-
-```sh
-uv publish
-```
-
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
